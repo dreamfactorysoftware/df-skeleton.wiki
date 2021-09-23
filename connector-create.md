@@ -63,6 +63,40 @@ If need to create more migrations you'll need to just copy the migration templat
 
 REturning to 2021_06_25_154354_create_twitter_config_table.php, walk through service_id, consumer_key, etc. Be sure to update down() to drop the created table.
 
+## TwitterService.php
+
+This is where the HTTP endpoints are handled.d Open and see handleGET(), handlePOST(), etc.
+
+If want to add another URL like /api/v2/twitter/admin, need to add resource to the $resources array. Each resource references a file found in the Resources directory. For instance if you open ExampleResource.php you'll see handleGET() method.This will be called when the client calls /api/v2/{service_name}/example. You can change `example` to anything you'd like by updating the RESOURCE_NAME constant. We're not going to use additional resources for this initial release, so we'll remove the $resources array and the Resources directory.
+
+### Creating the Component
+
+Next we'll create a component that contains the logic called by the service endpoints (handleGET() and handlePOST()). Copy Components/ExampleComponent.php to Components/TwitterComponent.php. Don't forget to update the namespace from DreamFactory\Core\Skeleton\Component to DreamFactory\Core\Twitter\Component.
+
+IMPORTANT: For tutorial need to repeatedly ask user to update namespace. Also need to update composer.json at the very beginning before running composer update. Also don't forget to update the df-twitter composer.json to reference twitter instead of skeleton otherwise the later composer update won't work.
+
+Create a `public` $connection class property.
+
+Create a __construct() method.
+
+Create a method called getTweets($tweetsNumber). This will retrieve tweets previously posted to the account.
+
+Create a postTweet() method.
+
+### TwitterService
+
+Return to handleGET() and handlePOST()
+
+### Adding df-twitter to composer.json
+
+Add df-twitter references to your test DreamFactory installation's composer.json.
+
+Maybe add a note about reference a local repo in your composer.json file.
+
+A resource can extend multiple parent classes, including BaseRestResource, BaseSystemResource, ReadOnlySystemResource.
+
+Talk about how can encrypt/decrypt the data like we do for other packages.
+
 ## Releasing Your Connector
 
 Finally, don't forget to update the README to describe your new connector!
