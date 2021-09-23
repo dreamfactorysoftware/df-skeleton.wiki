@@ -8,14 +8,17 @@ The [df-skeleton](https://github.com/dreamfactorysoftware/df-skeleton/) reposito
 $ git@github.com:dreamfactorysoftware/df-skeleton.git your-connector-name
 ```
 
-Replace `your-connector-name` with the desired name of your connector. Later in this tutorial you'll integrate the connector into your DreamFactory instance, so consider additionally creating a GitHub repository so you can easily install the connector if your DreamFactory instance is hosted outside of your development environment.
+Replace `your-connector-name` with the desired name of your connector repository. We tend to prefix all DreamFactory-supported connectors with `df-` so we called the Twitter connector repository `df-twitter`. Later in this tutorial you'll integrate the connector into your DreamFactory instance, so consider additionally creating a GitHub repository so you can easily install the connector if your DreamFactory instance is hosted outside of your development environment.
 
 ## Install Dependencies
 
-The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks
+The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks we take advantage of a PHP package called [TwitterOAuth](https://github.com/abraham/twitteroauth), authored by [Abraham Williams](https://abrah.am/). We installed twitteroauth into the Twitter connector using the `composer require` command:
 
-2. Go to twitteroauth.com
+```
 $ composer require abraham/twitteroauth
+```
+
+Thousands of other useful packages exist! For instance it would be trivial to create a connector for sending text messages through Twilio thanks to the [twilio-php](https://github.com/twilio/twilio-php) package.
 
 Finally, don't forget to update the README to describe your new connector!
 
