@@ -18,14 +18,25 @@ The DreamFactory Twitter connector is used to tweet on behalf of a Twitter accou
 $ composer require abraham/twitteroauth
 ```
 
-Thousands of other useful packages exist! For instance it would be trivial to create a connector for sending text messages through Twilio thanks to the [twilio-php](https://github.com/twilio/twilio-php) package.
+Thousands of other useful packages exist! For instance it would be trivial to create a connector for sending text messages through DreamFactory thanks to the [twilio-php](https://github.com/twilio/twilio-php) package.
 
-Finally, don't forget to update the README to describe your new connector!
+## Modify the Service Provider
 
-3. Open `ServiceProvider.php` and uncomment events and routes since we won't need either. Events can be useful, see df-compliance.
-The routes.php is useful if you want to override DF's default /api/v2/ prefix. You could have an additional namespace using df.example.prefix env option.
+Open `ServiceProvider.php` and comment out or delete the events and routes calls found in the `boot()` method since we won't need either for this particular connector: 
 
-In ServiceProvider `register()` method updatte the name, label, description, and group. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group yuo can reference the constant as defined in df-core ServiceTypeGroups. We don't need middleware for this package so remove the `addMiddleware()` method. At end we will only have boot() and register() metthods.
+```
+// Event::subscribe(new EventHandler());
+
+...
+
+// if (!$this->app->routesAreCached()) {
+//    include '/opt/dreamfactory/vendor/dreamfactory/df-skeleton/routes/routes.php';
+//}
+```
+
+TODO: Talk about role of Event (see df-compliance) and the `routes.php` file. The `routes.php` is useful if you want to override DF's default `/api/v2/` prefix.
+
+Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group you can reference the constant as defined in the [df-core] package's `ServiceTypeGroups` TODO I STOPPED HERE. We don't need middleware for this package so remove the `addMiddleware()` method. At end we will only have boot() and register() methods.
 
 Delete `ExampleMiddleware.php` file. Delete routes.php file. Delete the HTTP folder. Delete `EventHandler.php`. Delete Events and Handlers directories. Delete `Enums` directory. Don't have to remove these files and directories but important to remove references from `ServiceProvider.php`.
 
@@ -51,3 +62,7 @@ Leave the increments in place.
 If need to create more migrations you'll need to just copy the migration template found in df-skeleton, rename it, because there is presently no CLI tool for generating migrations like you would in a standard Laravel project.
 
 REturning to 2021_06_25_154354_create_twitter_config_table.php, walk through service_id, consumer_key, etc. Be sure to update down() to drop the created table.
+
+## Releasing Your Connector
+
+Finally, don't forget to update the README to describe your new connector!
