@@ -10,7 +10,9 @@ $ git@github.com:dreamfactorysoftware/df-skeleton.git your-connector-name
 
 Replace `your-connector-name` with the desired name of your connector. Later in this tutorial you'll integrate the connector into your DreamFactory instance, so consider additionally creating a GitHub repository so you can easily install the connector if your DreamFactory instance is hosted outside of your development environment.
 
-1. Create a public GitHub repository. For easy finding we prefix our packages with df-, so in this case we called our Twitter connector repository df-twitter.
+## Install Dependencies
+
+The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks
 
 2. Go to twitteroauth.com
 $ composer require abraham/twitteroauth
