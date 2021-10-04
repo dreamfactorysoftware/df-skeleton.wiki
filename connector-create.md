@@ -61,7 +61,7 @@ Leave the increments in place.
 
 If need to create more migrations you'll need to just copy the migration template found in df-skeleton, rename it, because there is presently no CLI tool for generating migrations like you would in a standard Laravel project.
 
-REturning to 2021_06_25_154354_create_twitter_config_table.php, walk through service_id, consumer_key, etc. Be sure to update down() to drop the created table.
+Returning to `2021_06_25_154354_create_twitter_config_table.php`, walk through service_id, consumer_key, etc. Be sure to update down() to drop the created table.
 
 ## TwitterService.php
 
