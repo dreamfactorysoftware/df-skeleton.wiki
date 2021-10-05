@@ -34,26 +34,73 @@ Open `ServiceProvider.php` and comment out or delete the events and routes calls
 //}
 ```
 
-Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group you can reference the constant as defined in the [df-core] package's [ServiceTypeGroups](https://github.com/dreamfactorysoftware/df-core/blob/cfcc4a1f1fc667f4d821b63f7f25dff0bfca0771/src/Enums/ServiceTypeGroups.php) class. We don't need middleware for this package so remove the `addMiddleware()` method. The only remaining methods should be `boot()` and `register()`.
+Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group you can reference the constant as defined in the [df-core](https://github.com/dreamfactorysoftware/df-core/) package's ServiceTypeGroups class. We don't need middleware for this package so remove the `addMiddleware()` method and associated reference in the `boot()` method. The only remaining methods should be `boot()` and `register()`.
 
-### Additional Cleanup
+If you are releasing your connector under an OSS license, you can remove the `subscription_required` key.
 
-There are a number of other files and directories that are useful for various connector implementations, however for this Twitter-specific tutorial we won't need many of them. Note you aren't strictly required to remove these files and directories, however it's important to remove any references from `ServiceProvider.php`. That said if you do want to keep your repository nice and tidy then delete the following items:
+## Adding Configuration
 
-* `ExampleMiddleware.php` 
-* `routes.php`
-* The `HTTP` folder. 
-* `EventHandler.php`. 
-* The `Events` and `Handlers` directories. 
-* `Enums` directory. 
+In the `ServiceProvider` class' `register()` method you'll see a reference to the `ExampleConfig` class. This class is responsible for managing the connector's configuration data (credentials, etc). Rename the `ExampleConfig` reference to `TwitterConfig` and then rename the `ExampleConfig.php` file in the `Models` directory to match (while you're at it, open this newly renamed file and update the class definition name accordingly). You'll additionally want to rename the class reference at the top of `ServiceProvider` from:
 
-I STOPPED HERE
+```
+use DreamFactory\Core\Skeleton\Models\ExampleConfig;
+```
 
-If you want your package to be available in DF's OSS instance, you can remove the subscription_required key.
+to:
 
-Change `config_handler` to `TwitterConfig` and return `TwitterService`.
+```
+use DreamFactory\Core\Twitter\Models\TwitterConfig;
+```
 
-Now go to Models and rename `ExampleConfig.php` to `TwitterConfig.php`. Open the file and update the class name to match. Do the same with ExampleService.php.
+Now open `TwitterConfig.php`. The `$table` property identifies the name of the database table used to manage the connector's configuration data. Change the value from `db_example` to `twitter_config`. We'll return to this database table in the next section.
+
+In the `$fillable` array you'll see a reference to `is_example`. This is just a placeholder for configuration properties beyond the required `service_id`, `label`, and `description`. We'll want to replace `is_example` with four new properties, including:
+
+* `consumer_key`:
+* `consumer_secret`:
+* `oauth_token`:
+* `oauth_secret`:
+
+With these fields added, the `$fillable` array will look like this:
+
+```
+protected $fillable = [
+    'service_id',
+    'label',
+    'description',
+    'consumer_key',
+    'consumer_secret',
+    'oauth_token',
+    'oauth_secret'
+];
+```
+
+Next remove the `is_example` entry from the `$casts` array. You'll use the `$casts` array whenever there is a need to convert the type of configuration value. For instance you might want to cast a value passed from a checkbox to `true` and therefore would cast it to `boolean` in the `$casts` array. In the case of `df-twitter` we won't need to cast anything beyond `service_id` and so you can remove the `is_example` entry. After removing the entry the `$casts` array will look like this:
+
+```
+protected $casts = [
+    'service_id' => 'integer',
+    'is_example' => 'boolean'
+];
+```
+
+## Adding the Service
+
+In the `ServiceProvider` class' `register()` method you'll see a reference to the `ExampleService` class constructor. This constructor accepts the connector's configuration data that's stored in the DreamFactory system database (more about this later).
+
+Change `config_handler` to `TwitterConfig` and return `TwitterService`, and then rename the class reference and path found at the top of `ServiceProvider` from:
+
+```
+use DreamFactory\Core\Skeleton\Services\ExampleService;
+```
+
+to:
+
+```
+use DreamFactory\Core\Twitter\Services\TwitterService;
+```
+
+## Creating the Resource
 
 Open ExampleResource and change to TwitterResource
 
@@ -105,6 +152,17 @@ Maybe add a note about reference a local repo in your composer.json file.
 A resource can extend multiple parent classes, including BaseRestResource, BaseSystemResource, ReadOnlySystemResource.
 
 Talk about how can encrypt/decrypt the data like we do for other packages.
+
+## Additional Cleanup
+
+There are a number of other files and directories that are useful for various connector implementations, however for this Twitter-specific tutorial we won't need many of them. Note you aren't strictly required to remove these files and directories, however it's important to remove any references from `ServiceProvider.php`. That said if you do want to keep your repository nice and tidy then delete the following items:
+
+* `ExampleMiddleware.php` 
+* `routes.php`
+* The `HTTP` folder. 
+* `EventHandler.php`. 
+* The `Events` and `Handlers` directories. 
+* `Enums` directory. 
 
 ## Releasing Your Connector
 
