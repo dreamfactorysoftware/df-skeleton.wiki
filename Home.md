@@ -1,1 +1,1 @@
-* [Creating a new connector](connector-create)
+* [Creating a new connector](Creating-a-New-Connector)
