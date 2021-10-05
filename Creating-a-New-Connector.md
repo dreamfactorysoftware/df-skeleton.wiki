@@ -1,5 +1,7 @@
 This tutorial walks you through the creation of the DreamFactory Twitter connector using the df-skeleton connector template.
 
+IMPORTANT: For tutorial need to repeatedly ask user to update namespace.
+
 ## Clone df-skeleton
 
 The [df-skeleton](https://github.com/dreamfactorysoftware/df-skeleton/) repository provides a starting point for creating your own DreamFactory connectors. Begin by cloning this repository into your local development environment:
@@ -10,9 +12,11 @@ $ git@github.com:dreamfactorysoftware/df-skeleton.git your-connector-name
 
 Replace `your-connector-name` with the desired name of your connector repository. We tend to prefix all DreamFactory-supported connectors with `df-` so we called the Twitter connector repository `df-twitter`. Later in this tutorial you'll integrate the connector into your DreamFactory instance, so consider additionally creating a GitHub repository so you can easily install the connector if your DreamFactory instance is hosted outside of your development environment.
 
-## Install Dependencies
+## Updating the Composer File and Installing Dependencies
 
-The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks we take advantage of a PHP package called [TwitterOAuth](https://github.com/abraham/twitteroauth), authored by [Abraham Williams](https://abrah.am/). We installed TwitterAUuth into the df-twitter connector using the `composer require` command:
+Next you'll want to update the `composer.json` file and install any dependencies you plan on using within the connector logic. Open `composer.json` and search for all case-independent instances of `skeleton`, replacing them with `twitter` (be sure your replacement text adheres to the casing). You'll also probably want to update the author credits, support links, license, and anything else relevant to your specific connector.
+
+The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks we take advantage of a PHP package called [TwitterOAuth](https://github.com/abraham/twitteroauth), authored by [Abraham Williams](https://abrah.am/). We added TwitterOAuth to the df-twitter connector using the `composer require` command:
 
 ```
 $ composer require abraham/twitteroauth
@@ -113,7 +117,7 @@ case 'oauth_secret':
     break;
 ```
 
-
+Save these changes and next we'll create the connector service.
 
 ## Adding the Service
 
@@ -160,7 +164,7 @@ If want to add another URL like /api/v2/twitter/admin, need to add resource to t
 
 Next we'll create a component that contains the logic called by the service endpoints (handleGET() and handlePOST()). Copy Components/ExampleComponent.php to Components/TwitterComponent.php. Don't forget to update the namespace from DreamFactory\Core\Skeleton\Component to DreamFactory\Core\Twitter\Component.
 
-IMPORTANT: For tutorial need to repeatedly ask user to update namespace. Also need to update composer.json at the very beginning before running composer update. Also don't forget to update the df-twitter composer.json to reference twitter instead of skeleton otherwise the later composer update won't work.
+
 
 Create a `public` $connection class property.
 
