@@ -84,6 +84,37 @@ protected $casts = [
 ];
 ```
 
+Next scroll down to the `prepareConfigSchemaField` method. This method defines what fields will be presented in the connector's configuration interface, identifying the label, type, description, and whether the field is required. You'll want to leave `label` and `description` intact since they're required, and then add entries for `consumer_key`, `consumer_secret`, `oauth_token`, and `oauth_secret`. Once complete the following `case` statements will be added to the `switch` block:
+
+```
+case 'consumer_key':
+    $schema['label'] = 'Twitter Consumer Key';
+    $schema['type'] = 'text';
+    $schema['description'] =
+        'Your Twitter API Consumer Key';
+    break;
+case 'consumer_secret':
+    $schema['label'] = 'Twitter Consumer Secret';
+    $schema['type'] = 'text';
+    $schema['description'] =
+        'Your Twitter API Consumer Secret';
+    break;
+case 'oauth_token':
+    $schema['label'] = 'Twitter OAuth Token';
+    $schema['type'] = 'text';
+    $schema['description'] =
+        'Your Twitter API OAuth Token';
+    break;
+case 'oauth_secret':
+    $schema['label'] = 'Twitter OAuth Secret';
+    $schema['type'] = 'text';
+    $schema['description'] =
+        'Your Twitter API OAuth Secret';
+    break;
+```
+
+
+
 ## Adding the Service
 
 In the `ServiceProvider` class' `register()` method you'll see a reference to the `ExampleService` class constructor. This constructor accepts the connector's configuration data that's stored in the DreamFactory system database (more about this later).
