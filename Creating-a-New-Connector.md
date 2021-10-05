@@ -12,7 +12,7 @@ Replace `your-connector-name` with the desired name of your connector repository
 
 ## Install Dependencies
 
-The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks we take advantage of a PHP package called [TwitterOAuth](https://github.com/abraham/twitteroauth), authored by [Abraham Williams](https://abrah.am/). We installed twitteroauth into the Twitter connector using the `composer require` command:
+The DreamFactory Twitter connector is used to tweet on behalf of a Twitter account as well as read recent Tweets and replies posted by that account. To perform these tasks we take advantage of a PHP package called [TwitterOAuth](https://github.com/abraham/twitteroauth), authored by [Abraham Williams](https://abrah.am/). We installed TwitterAUuth into the df-twitter connector using the `composer require` command:
 
 ```
 $ composer require abraham/twitteroauth
@@ -22,7 +22,7 @@ Thousands of other useful packages exist! For instance it would be trivial to cr
 
 ## Modify the Service Provider
 
-Open `ServiceProvider.php` and comment out or delete the events and routes calls found in the `boot()` method since we won't need either for this particular connector: 
+Open `ServiceProvider.php` and comment out or delete the events and routes calls found in the `boot()` method since we won't need events nor custom routes either for this particular connector: 
 
 ```
 // Event::subscribe(new EventHandler());
@@ -34,11 +34,20 @@ Open `ServiceProvider.php` and comment out or delete the events and routes calls
 //}
 ```
 
-TODO: Talk about role of Event (see df-compliance) and the `routes.php` file. The `routes.php` is useful if you want to override DF's default `/api/v2/` prefix.
+Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group you can reference the constant as defined in the [df-core] package's [ServiceTypeGroups](https://github.com/dreamfactorysoftware/df-core/blob/cfcc4a1f1fc667f4d821b63f7f25dff0bfca0771/src/Enums/ServiceTypeGroups.php) class. We don't need middleware for this package so remove the `addMiddleware()` method. The only remaining methods should be `boot()` and `register()`.
 
-Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group you can reference the constant as defined in the [df-core] package's `ServiceTypeGroups` TODO I STOPPED HERE. We don't need middleware for this package so remove the `addMiddleware()` method. At end we will only have boot() and register() methods.
+### Additional Cleanup
 
-Delete `ExampleMiddleware.php` file. Delete routes.php file. Delete the HTTP folder. Delete `EventHandler.php`. Delete Events and Handlers directories. Delete `Enums` directory. Don't have to remove these files and directories but important to remove references from `ServiceProvider.php`.
+There are a number of other files and directories that are useful for various connector implementations, however for this Twitter-specific tutorial we won't need many of them. Note you aren't strictly required to remove these files and directories, however it's important to remove any references from `ServiceProvider.php`. That said if you do want to keep your repository nice and tidy then delete the following items:
+
+* `ExampleMiddleware.php` 
+* `routes.php`
+* The `HTTP` folder. 
+* `EventHandler.php`. 
+* The `Events` and `Handlers` directories. 
+* `Enums` directory. 
+
+I STOPPED HERE
 
 If you want your package to be available in DF's OSS instance, you can remove the subscription_required key.
 
