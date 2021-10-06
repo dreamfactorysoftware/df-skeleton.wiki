@@ -34,7 +34,7 @@ Open `ServiceProvider.php` and comment out or delete the events and routes calls
 ...
 
 // if (!$this->app->routesAreCached()) {
-//    include '/opt/dreamfactory/vendor/dreamfactory/df-skeleton/routes/routes.php';
+//    include __DIR__ . '/../routes/routes.php';
 //}
 ```
 
@@ -119,7 +119,56 @@ case 'oauth_secret':
 
 Save these changes and next we'll create the connector service.
 
+## Creating the Database Table
+
+Each DreamFactory instance is backed by a system database that contains a variety of configuration settings used not only for general platform operation but also for each connector. For instance the `sql_db_config` table contains (encrypted) credentials for each database-backed API, in addition to any other database-specific settings. We'll want to create a table to securely house the Twitter credentials. Open the `database` folder and you'll find two migration files: `2019_08_12_125323_create_example_table.php` and `2019_08_12_130653_db_is_example.php`. Rename the former file to `2019_08_12_125323_create_twitter_config_table.php` (updating the date doesn't matter although feel free to use today's date if you'd like), and then open it and scroll down to the `Schema::create` method invocation:
+
+```
+Schema::create(
+     'db_example',
+     function (Blueprint $t) use ($onDelete) {
+         $t->increments('id');
+         $t->integer('service_id')->unsigned();
+         $t->foreign('service_id')->references('id')->on('service')->onDelete('cascade');
+         $t->string('label')->nullable();
+         $t->text('description')->nullable();
+         $t->timestamp('created_date')->nullable();
+     }
+);
+```
+
+We'll update this to create a table suitable for storing the Twitter configuration:
+
+```
+Schema::create(
+  'twitter_config',
+  function (Blueprint $t) use ($onDelete) {
+    $t->integer('service_id')->unsigned()->primary();
+    $t->foreign('service_id')->references('id')->on('service')->onDelete('cascade');
+    $t->string('consumer_key');
+    $t->string('consumer_secret');
+    $t->string('oauth_token');
+    $t->string('oauth_secret');
+  }
+);
+```
+
+Next update the `down()` method to delete the `twitter_config` table should the migration be rolled back:
+
+```
+public function down()
+{
+  Schema::dropIfExists('twitter_config');
+}
+```
+
+Save the changes and then delete the `2019_08_12_130653_db_is_example.php` since we won't be making any additional changes to the database at this time.
+
 ## Adding the Service
+
+This is where the HTTP endpoints are handled.d Open and see handleGET(), handlePOST(), etc.
+
+If want to add another URL like /api/v2/twitter/admin, need to add resource to the $resources array. Each resource references a file found in the Resources directory. For instance if you open ExampleResource.php you'll see handleGET() method.This will be called when the client calls /api/v2/{service_name}/example. You can change `example` to anything you'd like by updating the RESOURCE_NAME constant. We're not going to use additional resources for this initial release, so we'll remove the $resources array and the Resources directory.
 
 In the `ServiceProvider` class' `register()` method you'll see a reference to the `ExampleService` class constructor. This constructor accepts the connector's configuration data that's stored in the DreamFactory system database (more about this later).
 
@@ -137,28 +186,10 @@ use DreamFactory\Core\Twitter\Services\TwitterService;
 
 ## Creating the Resource
 
-Open ExampleResource and change to TwitterResource
+Open `ExampleResource` and change to `TwitterResource`
 
 Change ExampleComponent.php to TwitterComponent.php. Cmoponents are used for your custom functionality.
 
-Open the first templated migration, update `up()` fields to reflect the four configuration fields:
-
-* `twitter_consumer_key`:
-* `twitter_consumer_secret`:
-* `twitter_oauth_token`:
-* `twitter_oauth_secret`:
-
-Leave the increments in place.
-
-If need to create more migrations you'll need to just copy the migration template found in df-skeleton, rename it, because there is presently no CLI tool for generating migrations like you would in a standard Laravel project.
-
-Returning to `2021_06_25_154354_create_twitter_config_table.php`, walk through service_id, consumer_key, etc. Be sure to update down() to drop the created table.
-
-## TwitterService.php
-
-This is where the HTTP endpoints are handled.d Open and see handleGET(), handlePOST(), etc.
-
-If want to add another URL like /api/v2/twitter/admin, need to add resource to the $resources array. Each resource references a file found in the Resources directory. For instance if you open ExampleResource.php you'll see handleGET() method.This will be called when the client calls /api/v2/{service_name}/example. You can change `example` to anything you'd like by updating the RESOURCE_NAME constant. We're not going to use additional resources for this initial release, so we'll remove the $resources array and the Resources directory.
 
 ### Creating the Component
 
@@ -187,6 +218,10 @@ Maybe add a note about reference a local repo in your composer.json file.
 A resource can extend multiple parent classes, including BaseRestResource, BaseSystemResource, ReadOnlySystemResource.
 
 Talk about how can encrypt/decrypt the data like we do for other packages.
+
+## Install the Package
+
+Although the df-twitter package can't do anything yet, we should be able to load it into a test DreamFactory instance and navigate to the Twitter connector creation screen.
 
 ## Additional Cleanup
 
