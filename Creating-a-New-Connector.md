@@ -26,6 +26,8 @@ Thousands of other useful packages exist! For instance it would be trivial to cr
 
 ## Modify the Service Provider
 
+A service provider bootstraps the package, initializing the various classes required to run the package inside your Laravel application. 
+
 Open `ServiceProvider.php` and comment out or delete the events and routes calls found in the `boot()` method since we won't need events nor custom routes either for this particular connector: 
 
 ```
