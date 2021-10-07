@@ -186,26 +186,17 @@ to:
 use DreamFactory\Core\Twitter\Services\TwitterService;
 ```
 
-## Creating the Resource
-
-Open `ExampleResource` and change to `TwitterResource`
-
-Change ExampleComponent.php to TwitterComponent.php. Cmoponents are used for your custom functionality.
-
-
 ### Creating the Component
 
-Next we'll create a component that contains the logic called by the service endpoints (handleGET() and handlePOST()). Copy Components/ExampleComponent.php to Components/TwitterComponent.php. Don't forget to update the namespace from DreamFactory\Core\Skeleton\Component to DreamFactory\Core\Twitter\Component.
+Next we'll create a component that contains the logic called by the service endpoints defined in the service class (more about the service class in the next section). Rename `Components/ExampleComponent.php` to `Components/TwitterComponent.php`. As usual, don't forget to update the namespace at the top of the class to reflect your package namespace.
+
+Your package's component class is probably the most interesting of the bunch, because it contains the logic that defines the core of your package's reason for being. For instance, the df-twitter package's `TwitterComponent` class is used to establish a connection to the Twitter account via the `TwitterOAuth` package. I suggest taking a moment to review the [TwitterComponent](https://github.com/dreamfactorysoftware/df-twitter/blob/master/src/Components/TwitterComponent.php) source code so you can better understand the connector component's purpose. For the sake of this example, let's create a relatively simple component:
 
 
 
-Create a `public` $connection class property.
 
-Create a __construct() method.
 
-Create a method called getTweets($tweetsNumber). This will retrieve tweets previously posted to the account.
-
-Create a postTweet() method.
+You're free to create as many methods as you'd like here, and name them anything you please, because we're going to call these methods in the connector service, introduced next.
 
 ### TwitterService
 
@@ -223,7 +214,68 @@ Talk about how can encrypt/decrypt the data like we do for other packages.
 
 ## Install the Package
 
-Although the df-twitter package can't do anything yet, we should be able to load it into a test DreamFactory instance and navigate to the Twitter connector creation screen.
+The moment of truth has arrived! Let's add the df-twitter package to your DreamFactory installation's `composer.json` file and install it within the application. Because we haven't yet published the new package to GitHub or Packagist, we'll need to use some special syntax so Composer can recognize the local package location. Open up `composer.json` and scroll down to the `repositories` array. Add this JSON object to the top of the array:
+
+```
+"repositories": [
+  {
+    "type": "path",
+    "url": "/path/to/your/repo/directory/df-twitter",
+    "options": {
+      "symlink": false
+    }
+  },
+  ...
+```
+
+Next, scroll down to the `require` JSON object and add this line:
+
+```
+"dreamfactory/df-twitter": "@dev",
+```
+
+Save these changes and then install the package:
+
+```
+$ composer update --ignore-platform-reqs
+...
+Loading composer repositories with package information
+...
+  - Installing dreamfactory/df-twitter (dev-master): Mirroring from /src/dreamfactory/df-twitter
+...
+Discovered Package: dreamfactory/df-twitter
+...
+Package manifest generated successfully.
+```
+
+Finally, because the package requires a database table, run the migration:
+
+```
+$ php artisan migrate:status
+...
+| No   | 2019_08_12_125323_create_twitter_config_table |       |
+...
+$ php artisan migrate
+Migrating: 2019_08_12_125323_create_twitter_config_table
+Migration driver used: mysql
+Migrated:  2019_08_12_125323_create_twitter_config_table (0.07 seconds)
+```
+
+Now return to your DreamFactory instance and navigate to Services > Create. You should see the new "Social" category and inside it the new Twitter connector:
+
+INSERT SCREENSHOT HERE
+
+Choose the Twitter connector, insert a namespace, label, and description per usual and click the `Next` button. You should see this screen:
+
+INSERT SCREENSHOT HERE
+
+Of course, you'll want to regularly update your connector as development continues. This is a bit tedious, requiring you to remove the package directory and then reinstall the package:
+
+```
+$ cd /dreamfactory/root/directory/
+$ rm -rf vendor/dreamfactory/df-twitter
+$ composer require dreamfactory/df-twitter
+```
 
 ## Additional Cleanup
 
