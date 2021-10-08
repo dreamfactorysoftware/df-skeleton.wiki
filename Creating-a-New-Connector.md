@@ -60,14 +60,9 @@ use DreamFactory\Core\Twitter\Models\TwitterConfig;
 
 Now open `TwitterConfig.php`. The `$table` property identifies the name of the database table used to manage the connector's configuration data. Change the value from `db_example` to `twitter_config`. We'll return to this database table in the next section.
 
-In the `$fillable` array you'll see a reference to `is_example`. This is just a placeholder for configuration properties beyond the required `service_id`, `label`, and `description`. We'll want to replace `is_example` with four new properties, including:
+In the `$fillable` array you'll see a reference to `is_example`. This is just a placeholder for configuration properties beyond the required `service_id`, `label`, and `description`. We'll want to replace `is_example` with four new properties, including the `consumer_key`, `consumer_secret`, `oauth_token`, and `oauth_secret`. These four values are required to authenticate against Twitter's API, so if you wanted to use the df-twitter connector or create your own you can obtain the credentials from [https://developer.twitter.com/](https://developer.twitter.com/).
 
-* `consumer_key`:
-* `consumer_secret`:
-* `oauth_token`:
-* `oauth_secret`:
-
-With these fields added, the `$fillable` array will look like this:
+With these fields added to `$fillable`, the array will look like this:
 
 ```
 protected $fillable = [
@@ -166,9 +161,9 @@ public function down()
 
 Save the changes and then delete the `2019_08_12_130653_db_is_example.php` since we won't be making any additional changes to the database at this time.
 
-## Adding the Service
+## Adding a Service
 
-This is where the HTTP endpoints are handled.d Open and see handleGET(), handlePOST(), etc.
+The service class is where the HTTP endpoints are defined. Rename `Services/ExampleService.php` to `Services/TwitterService.php` and then open the file and rename the class from `ExampleService` to `TwitterService`. Open and see handleGET(), handlePOST(), etc.
 
 If want to add another URL like /api/v2/twitter/admin, need to add resource to the $resources array. Each resource references a file found in the Resources directory. For instance if you open ExampleResource.php you'll see handleGET() method.This will be called when the client calls /api/v2/{service_name}/example. You can change `example` to anything you'd like by updating the RESOURCE_NAME constant. We're not going to use additional resources for this initial release, so we'll remove the $resources array and the Resources directory.
 
