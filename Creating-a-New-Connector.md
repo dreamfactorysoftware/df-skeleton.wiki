@@ -1,7 +1,5 @@
 This tutorial walks you through the creation of the DreamFactory Twitter connector using the df-skeleton connector template.
 
-IMPORTANT: For tutorial need to repeatedly ask user to update namespace.
-
 ## Clone df-skeleton
 
 The [df-skeleton](https://github.com/dreamfactorysoftware/df-skeleton/) repository provides a starting point for creating your own DreamFactory connectors. Begin by cloning this repository into your local development environment:
@@ -11,6 +9,8 @@ $ git@github.com:dreamfactorysoftware/df-skeleton.git your-connector-name
 ```
 
 Replace `your-connector-name` with the desired name of your connector repository. We tend to prefix all DreamFactory-supported connectors with `df-` so we called the Twitter connector repository `df-twitter`. Later in this tutorial you'll integrate the connector into your DreamFactory instance, so consider additionally creating a GitHub repository so you can easily install the connector if your DreamFactory instance is hosted outside of your development environment.
+
+NOTE: The df-skeleton example connector uses the `Skeleton` namespace throughout the code. It is critical that you update this namespace reference throughout the code to match your connector's namespace. For instance, if I were to personally create a new connector I'd probably use the `WJGilmore` namespace since that's the username of my GitHub account.
 
 ## Updating the Composer File and Installing Dependencies
 
@@ -28,25 +28,57 @@ Thousands of other useful packages exist! For instance it would be trivial to cr
 
 A service provider bootstraps the package, initializing the various classes required to run the package inside your Laravel application. 
 
-Open `ServiceProvider.php` and comment out or delete the events and routes calls found in the `boot()` method since we won't need events nor custom routes either for this particular connector: 
+Open `ServiceProvider.php` and comment out or delete the events and routes calls found in the `boot()` method since we won't need events nor custom routes either for this particular connector. For inspiration, check out [this list](https://laravel.bepsvpt.me/) of the 1,000 most popular Laravel connectors.
+
+Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you want to use an existing group you can reference the constant as defined in the [df-core](https://github.com/dreamfactorysoftware/df-core/) package's `ServiceTypeGroups` class. If you do not want to use an existing group you can create a new group. We chose "Social" for the Twitter connector. We don't need middleware for this package so remove the `addMiddleware()` method and associated reference in the `boot()` method. The only remaining methods should be `boot()` and `register()`. Finally, if you are releasing your connector under an OSS license, you can remove the `subscription_required` key. After you're finished, the `ServiceProvider.php` file should look similar to this:
 
 ```
-// Event::subscribe(new EventHandler());
+<?php
+namespace DreamFactory\Core\Twitter;
 
-...
+use DreamFactory\Core\Twitter\Models\TwitterConfig;
+use DreamFactory\Core\Services\ServiceManager;
+use DreamFactory\Core\Services\ServiceType;
+use DreamFactory\Core\Enums\ServiceTypeGroups;
+use DreamFactory\Core\Enums\LicenseLevel;
+use DreamFactory\Core\Twitter\Services\TwitterService;
+use Illuminate\Routing\Router;
 
-// if (!$this->app->routesAreCached()) {
-//    include __DIR__ . '/../routes/routes.php';
-//}
+use Route;
+
+class ServiceProvider extends \Illuminate\Support\ServiceProvider
+{
+    public function boot()
+    {
+        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+    }
+
+    public function register()
+    {
+
+        // Add our service types.
+        $this->app->resolving('df.service', function (ServiceManager $df) {
+            $df->addType(
+                new ServiceType([
+                    'name'            => 'twitter',
+                    'label'           => 'Twitter',
+                    'description'     => 'Send and read tweets',
+                    'group'           => 'Social',
+                    'config_handler'  => TwitterConfig::class,
+                    'factory'         => function ($config) {
+                        return new TwitterService($config);
+                    },
+                ])
+            );
+        });
+    }
+
+}
 ```
-
-Next, update the `register()` method's `name`, `label`, `description`, and `group` values. If you do not want to use an existing group you can create a new group. We'll use Social. If you do want to use an existing group you can reference the constant as defined in the [df-core](https://github.com/dreamfactorysoftware/df-core/) package's ServiceTypeGroups class. We don't need middleware for this package so remove the `addMiddleware()` method and associated reference in the `boot()` method. The only remaining methods should be `boot()` and `register()`.
-
-If you are releasing your connector under an OSS license, you can remove the `subscription_required` key.
 
 ## Adding Configuration
 
-In the `ServiceProvider` class' `register()` method you'll see a reference to the `ExampleConfig` class. This class is responsible for managing the connector's configuration data (credentials, etc). Rename the `ExampleConfig` reference to `TwitterConfig` and then rename the `ExampleConfig.php` file in the `Models` directory to match (while you're at it, open this newly renamed file and update the class definition name accordingly). You'll additionally want to rename the class reference at the top of `ServiceProvider` from:
+In the `ServiceProvider` class' `register()` method you'll see a reference to the `ExampleConfig` class. This class is responsible for managing the connector's configuration data (credentials, etc). Rename the `ExampleConfig` reference to `TwitterConfig` and then rename the `ExampleConfig.php` file in the `Models` directory to match (while you're at it, open this newly renamed file and update the class definition name accordingly). You'll additionally want to rename the class reference at the top of the `ServiceProvider` class from:
 
 ```
 use DreamFactory\Core\Skeleton\Models\ExampleConfig;
